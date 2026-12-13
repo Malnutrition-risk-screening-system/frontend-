@@ -81,6 +81,7 @@ function setLoading(isLoading) {
   const btn = document.getElementById("predict-btn");
   loader.classList.toggle("hidden", !isLoading);
   btn.disabled = isLoading;
+  btn.textContent = isLoading ? "Screening..." : "Check Malnutrition Risk";
 }
 
 function badgeClassFor(level) {

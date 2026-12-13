@@ -10,12 +10,9 @@
 
   <header class="top-header">
     <div class="container header-flex">
-      <div>
+      <div class="header-brand">
         <h1>Child Malnutrition Risk Screening System</h1>
         <p class="subtitle">NDHS / NMICS Combined XGBoost Screening Prototype</p>
-      </div>
-      <div class="disclaimer-pill">
-        Risk-screening prototype only &mdash; not a medical diagnostic system.
       </div>
     </div>
   </header>
@@ -26,8 +23,8 @@
       <div class="section-head">
         <h2>Child, Maternal &amp; Household Inputs</h2>
         <div class="preset-btns">
-          <button type="button" class="btn-small" onclick="fillPreset('high')">High-Risk Sample</button>
-          <button type="button" class="btn-small" onclick="fillPreset('low')">Low-Risk Sample</button>
+          <button type="button" class="btn btn-accent btn-small" onclick="fillPreset('high')">High-Risk Sample</button>
+          <button type="button" class="btn btn-secondary btn-small" onclick="fillPreset('low')">Low-Risk Sample</button>
         </div>
       </div>
 
@@ -146,7 +143,7 @@
           </div>
         </div>
 
-        <button type="submit" id="predict-btn" class="btn-primary">Check Malnutrition Risk</button>
+        <button type="submit" id="predict-btn" class="btn btn-primary">Check Malnutrition Risk</button>
       </form>
 
       <div id="error-box" class="error-box hidden"></div>
@@ -249,7 +246,7 @@
           </div>
         </div>
 
-        <button type="button" id="whatif-btn" class="btn-secondary" onclick="runWhatIf()">Simulate What-If Change</button>
+        <button type="button" id="whatif-btn" class="btn btn-secondary" onclick="runWhatIf()">Simulate What-If Change</button>
 
         <div id="whatif-table-wrap" class="hidden">
           <table class="whatif-table">
@@ -269,7 +266,7 @@
   </main>
 
   <footer class="footer">
-    Computer Engineering Final-Year Project &bull; Risk-screening prototype only, not a clinical diagnostic tool.
+    Computer Engineering Final-Year Project &bull; Child Malnutrition Risk Screening System
   </footer>
 
   <script src="script.js"></script>
