@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Child Malnutrition Risk Screening System</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="top-header">
+    <div class="container header-flex">
+      <div class="header-brand">
+        <h1>Child Malnutrition Risk Screening System</h1>
+        <p class="subtitle">NDHS / NMICS Combined XGBoost Screening Prototype</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="container layout-grid">
+    <!-- Left Column: Input Form -->
+    <section class="card">
+      <div class="section-head">
+        <h2>Child, Maternal &amp; Household Inputs</h2>
+        <div class="preset-btns">
+          <button type="button" class="btn btn-accent btn-small" onclick="fillPreset('high')">High-Risk Sample</button>
+          <button type="button" class="btn btn-secondary btn-small" onclick="fillPreset('low')">Low-Risk Sample</button>
+        </div>
+      </div>
+
+      <form id="screening-form">
+        <h3>1. Child Details</h3>
+        <div class="form-row">
+          <div class="field">
+            <label for="child_age_months">Age (Months, 0&ndash;59)</label>
+            <input type="number" id="child_age_months" min="0" max="59" value="18" required>
+          </div>
+          <div class="field">
+            <label for="child_sex">Sex</label>
+            <select id="child_sex">
+              <option value="Female">Female</option>
+              <option value="Male">Male</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="field">
+            <label for="birth_weight_kg">Birth Weight (kg, optional)</label>
+            <input type="number" id="birth_weight_kg" step="0.1" min="0.5" max="6.0" value="2.2" placeholder="Leave blank if unknown">
+          </div>
+          <div class="field">
+            <label for="birth_size">Perceived Birth Size</label>
+            <select id="birth_size">
+              <option value="Small">Small</option>
+              <option value="Average" selected>Average</option>
+              <option value="Large">Large</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="field">
+            <label for="had_diarrhea_2wk">Diarrhea (Last 2 Weeks)</label>
+            <select id="had_diarrhea_2wk">
+              <option value="No" selected>No</option>
+              <option value="Yes">Yes</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="currently_breastfeeding">Currently Breastfeeding</label>
+            <select id="currently_breastfeeding">
+              <option value="Yes" selected>Yes</option>
+              <option value="No">No</option>
+            </select>
+          </div>
+        </div>
+
+        <h3>2. Maternal Details</h3>
+        <div class="form-row">
+          <div class="field">
+            <label for="mother_age_years">Mother's Age (15&ndash;49)</label>
+            <input type="number" id="mother_age_years" min="15" max="49" value="24" required>
+          </div>
+          <div class="field">
+            <label for="mother_education">Mother's Education</label>
+            <select id="mother_education">
+              <option value="None">None</option>
+              <option value="Basic" selected>Basic</option>
+              <option value="Secondary">Secondary</option>
+              <option value="Higher">Higher</option>
+            </select>
+          </div>
+        </div>
+
+        <h3>3. Household &amp; WASH</h3>
+        <div class="form-row">
+          <div class="field">
+            <label for="wealth_quintile">Wealth Quintile</label>
+            <select id="wealth_quintile">
+              <option value="Poorest">Poorest</option>
+              <option value="Poorer" selected>Poorer</option>
+              <option value="Middle">Middle</option>
+              <option value="Richer">Richer</option>
+              <option value="Richest">Richest</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="province">Province</label>
+            <select id="province">
+              <option value="Koshi">Koshi</option>
+              <option value="Madhesh">Madhesh</option>
+              <option value="Bagmati">Bagmati</option>
+              <option value="Gandaki">Gandaki</option>
+              <option value="Lumbini">Lumbini</option>
+              <option value="Karnali" selected>Karnali</option>
+              <option value="Sudurpashchim">Sudurpashchim</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row three-cols">
+          <div class="field">
+            <label for="residence">Residence</label>
+            <select id="residence">
+              <option value="Rural" selected>Rural</option>
+              <option value="Urban">Urban</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="improved_water">Improved Water</label>
+            <select id="improved_water">
+              <option value="Yes" selected>Yes</option>
+              <option value="No">No</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="improved_toilet">Improved Toilet</label>
+            <select id="improved_toilet">
+              <option value="Yes">Yes</option>
+              <option value="No" selected>No</option>
+            </select>
+          </div>
+        </div>
+
+        <button type="submit" id="predict-btn" class="btn btn-primary">Check Malnutrition Risk</button>
+      </form>
+
+      <div id="error-box" class="error-box hidden"></div>
+    </section>
+
+    <!-- Right Column: Results, Explanation & What-If -->
+    <section class="right-col">
+      <div class="card">
+        <div class="section-head">
+          <h2>Screening Results</h2>
+          <span id="loading-text" class="loading-text hidden">Running model...</span>
+        </div>
+
+        <div class="risk-cards">
+          <div class="risk-card">
+            <div class="cond-title">Stunting (HAZ &lt; -2)</div>
+            <div id="pct-stunting" class="prob-num">--%</div>
+            <span id="lvl-stunting" class="badge badge-neutral">Waiting</span>
+            <div class="bar-bg"><div id="bar-stunting" class="bar-fill"></div></div>
+          </div>
+
+          <div class="risk-card">
+            <div class="cond-title">Wasting (WHZ &lt; -2)</div>
+            <div id="pct-wasting" class="prob-num">--%</div>
+            <span id="lvl-wasting" class="badge badge-neutral">Waiting</span>
+            <div class="bar-bg"><div id="bar-wasting" class="bar-fill"></div></div>
+          </div>
+
+          <div class="risk-card">
+            <div class="cond-title">Underweight (WAZ &lt; -2)</div>
+            <div id="pct-underweight" class="prob-num">--%</div>
+            <span id="lvl-underweight" class="badge badge-neutral">Waiting</span>
+            <div class="bar-bg"><div id="bar-underweight" class="bar-fill"></div></div>
+          </div>
+        </div>
+
+        <div class="explanation-box">
+          <div class="section-head">
+            <h3>Top Predictors (SHAP Explanation)</h3>
+            <select id="explain-condition" onchange="renderSelectedExplanation()">
+              <option value="stunting">Stunting</option>
+              <option value="wasting">Wasting</option>
+              <option value="underweight">Underweight</option>
+            </select>
+          </div>
+          <ul id="shap-list" class="shap-list">
+            <li class="muted">Submit the form to view key contributing factors.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- What-If Analysis -->
+      <div class="card">
+        <h2>What-If Scenario Analysis</h2>
+        <p class="small-note">Change selected household or health factors to observe how predicted risk shifts.</p>
+
+        <div class="form-row three-cols">
+          <div class="field">
+            <label for="sim_wealth">Wealth Quintile</label>
+            <select id="sim_wealth">
+              <option value="Poorest">Poorest</option>
+              <option value="Poorer">Poorer</option>
+              <option value="Middle">Middle</option>
+              <option value="Richer">Richer</option>
+              <option value="Richest">Richest</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="sim_education">Mother's Education</label>
+            <select id="sim_education">
+              <option value="None">None</option>
+              <option value="Basic">Basic</option>
+              <option value="Secondary">Secondary</option>
+              <option value="Higher">Higher</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="sim_toilet">Improved Toilet</label>
+            <select id="sim_toilet">
+              <option value="Yes">Yes</option>
+              <option value="No">No</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="field">
+            <label for="sim_water">Improved Water</label>
+            <select id="sim_water">
+              <option value="Yes">Yes</option>
+              <option value="No">No</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="sim_diarrhea">Recent Diarrhea</label>
+            <select id="sim_diarrhea">
+              <option value="No">No</option>
+              <option value="Yes">Yes</option>
+            </select>
+          </div>
+        </div>
+
+        <button type="button" id="whatif-btn" class="btn btn-secondary" onclick="runWhatIf()">Simulate What-If Change</button>
+
+        <div id="whatif-table-wrap" class="hidden">
+          <table class="whatif-table">
+            <thead>
+              <tr>
+                <th>Condition</th>
+                <th>Before</th>
+                <th>After</th>
+                <th>Change</th>
+              </tr>
+            </thead>
+            <tbody id="whatif-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    Computer Engineering Final-Year Project &bull; Child Malnutrition Risk Screening System
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
